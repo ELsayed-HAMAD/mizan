@@ -3,7 +3,7 @@
 Personal expense manager built with Flutter. Offline first: every record stays on the
 device in a local SQLite database.
 
-Version 1.0.0. Platforms: Android and iOS.
+Version 1.0.1. Platforms: Android and iOS.
 
 ## Features
 

@@ -103,7 +103,7 @@ class SettingsPage extends StatelessWidget {
               _ActionRow(
                 icon: Icons.info_outline_rounded,
                 title: 'About Mizan',
-                value: 'Version 1.0.0',
+                value: 'Version 1.0.1',
                 onTap: () => _showAboutDialog(context),
               ),
             ],
@@ -276,7 +276,7 @@ Future<void> _showAboutDialog(BuildContext context) async {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Version 1.0.0',
+            'Version 1.0.1',
             style: inter(12.5, color: AppColors.inkMuted),
           ),
           const SizedBox(height: 12),
