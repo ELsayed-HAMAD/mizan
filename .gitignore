@@ -53,3 +53,6 @@ app.*.map.json
 
 # Gradle build output inside android
 /android/build/
+
+# Local build logs
+/build_log.txt
