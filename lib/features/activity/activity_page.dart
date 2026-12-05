@@ -68,71 +68,34 @@ class _ActivityPageState extends State<ActivityPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'PERSONAL LEDGER',
-            style: overlineStyle().copyWith(letterSpacing: 2.2),
+            'Activity',
+            style: Theme.of(context).textTheme.headlineMedium,
           ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Activity',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-              ),
-              MonthSwitcher(month: state.month, onShift: state.shiftMonth),
-            ],
-          ),
+          const SizedBox(height: 14),
+          MonthSwitcher(month: state.month, onShift: state.shiftMonth),
           const SizedBox(height: 16),
-          TextField(
-            controller: _searchController,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              hintText: 'Search notes or categories',
-              prefixIcon: const Icon(
-                Icons.search_rounded,
-                size: 20,
-                color: AppColors.inkMuted,
-              ),
-              suffixIcon: _searchController.text.isEmpty
-                  ? null
-                  : IconButton(
-                      icon: const Icon(Icons.close_rounded, size: 18),
-                      onPressed: () {
-                        _searchController.clear();
-                        setState(() {});
-                      },
-                    ),
-            ),
-          ),
-          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _TypeChip(
-                        label: 'All',
-                        selected: _typeFilter == null,
-                        onSelected: () => setState(() => _typeFilter = null),
-                      ),
-                      const SizedBox(width: 8),
-                      _TypeChip(
-                        label: 'Expenses',
-                        selected: _typeFilter == TxType.expense,
-                        onSelected: () =>
-                            setState(() => _typeFilter = TxType.expense),
-                      ),
-                      const SizedBox(width: 8),
-                      _TypeChip(
-                        label: 'Income',
-                        selected: _typeFilter == TxType.income,
-                        onSelected: () =>
-                            setState(() => _typeFilter = TxType.income),
-                      ),
-                    ],
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: 'Search notes or categories',
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      size: 20,
+                      color: AppColors.inkMuted,
+                    ),
+                    suffixIcon: _searchController.text.isEmpty
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.close_rounded, size: 18),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() {});
+                            },
+                          ),
                   ),
                 ),
               ),
@@ -163,48 +126,52 @@ class _ActivityPageState extends State<ActivityPage> {
                     ),
                 ],
                 child: Container(
-                  height: 40,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.hairline),
+                    color: _categoryFilter == null
+                        ? AppColors.surface
+                        : AppColors.accentSoft,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: _categoryFilter == null
+                          ? AppColors.hairline
+                          : AppColors.accent,
+                    ),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.filter_list_rounded,
-                        size: 17,
-                        color: AppColors.inkSecondary,
-                      ),
-                      const SizedBox(width: 6),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 110),
-                        child: Text(
-                          _categoryFilter == null
-                              ? 'Category'
-                              : state.categoryById(_categoryFilter!)?.name ??
-                                  'Category',
-                          style: inter(
-                            12.5,
-                            weight: 500,
-                            color: _categoryFilter == null
-                                ? AppColors.inkSecondary
-                                : AppColors.ink,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        size: 18,
-                        color: AppColors.inkMuted,
-                      ),
-                    ],
+                  child: Icon(
+                    Icons.tune_rounded,
+                    size: 20,
+                    color: _categoryFilter == null
+                        ? AppColors.inkSecondary
+                        : AppColors.accent,
                   ),
                 ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _TypeChip(
+                label: 'All',
+                selected: _typeFilter == null,
+                onSelected: () => setState(() => _typeFilter = null),
+              ),
+              _TypeChip(
+                label: 'Expenses',
+                selected: _typeFilter == TxType.expense,
+                onSelected: () =>
+                    setState(() => _typeFilter = TxType.expense),
+              ),
+              _TypeChip(
+                label: 'Income',
+                selected: _typeFilter == TxType.income,
+                onSelected: () =>
+                    setState(() => _typeFilter = TxType.income),
               ),
             ],
           ),
@@ -216,19 +183,38 @@ class _ActivityPageState extends State<ActivityPage> {
                 '${filtered.length == 1 ? 'entry' : 'entries'}',
                 style: inter(12, color: AppColors.inkMuted),
               ),
-              const Spacer(),
-              if (spent > 0)
-                Text(
-                  'Spent ${formatMoney(spent, symbol: state.currency)}',
-                  style: inter(12, color: AppColors.inkMuted, tabular: true),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (spent > 0)
+                        Text(
+                          'Spent ${formatMoney(spent, symbol: state.currency)}',
+                          style: inter(
+                            12,
+                            color: AppColors.inkMuted,
+                            tabular: true,
+                          ),
+                        ),
+                      if (spent > 0 && income > 0)
+                        const SizedBox(width: 12),
+                      if (income > 0)
+                        Text(
+                          'Income ${formatMoney(income, symbol: state.currency)}',
+                          style: inter(
+                            12,
+                            color: AppColors.accent,
+                            tabular: true,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              if (spent > 0 && income > 0)
-                const SizedBox(width: 12),
-              if (income > 0)
-                Text(
-                  'Income ${formatMoney(income, symbol: state.currency)}',
-                  style: inter(12, color: AppColors.accent, tabular: true),
-                ),
+              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -294,6 +280,7 @@ class _TypeChip extends StatelessWidget {
       label: Text(label),
       selected: selected,
       showCheckmark: false,
+      shape: const StadiumBorder(),
       onSelected: (_) => onSelected(),
       labelStyle: inter(
         12.5,

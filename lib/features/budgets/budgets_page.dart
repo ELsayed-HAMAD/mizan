@@ -120,22 +120,12 @@ class BudgetsPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'PERSONAL LEDGER',
-            style: overlineStyle().copyWith(letterSpacing: 2.2),
+            'Budgets',
+            style: Theme.of(context).textTheme.headlineMedium,
           ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Budgets',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-              ),
-              MonthSwitcher(month: state.month, onShift: state.shiftMonth),
-            ],
-          ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
+          MonthSwitcher(month: state.month, onShift: state.shiftMonth),
+          const SizedBox(height: 16),
           if (state.expenseCategories.isEmpty)
             SectionCard(
               child: EmptyState(

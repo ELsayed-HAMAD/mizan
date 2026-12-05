@@ -20,6 +20,8 @@ class AppState extends ChangeNotifier {
   List<RecurringRule> _recurringRules = const [];
   List<Goal> _goals = const [];
   String _currency = defaultCurrencySymbol;
+  String _userName = '';
+  bool _hideBalances = false;
 
   bool get loading => _loading;
   String? get error => _error;
@@ -29,6 +31,8 @@ class AppState extends ChangeNotifier {
   List<RecurringRule> get recurringRules => _recurringRules;
   List<Goal> get goals => _goals;
   String get currency => _currency;
+  String get userName => _userName;
+  bool get hideBalances => _hideBalances;
 
   List<Category> get expenseCategories => [
         for (final category in _categories)
@@ -59,6 +63,9 @@ class AppState extends ChangeNotifier {
       _categories = await _repo.categories();
       _currency =
           await _repo.readSetting(currencySettingKey) ?? defaultCurrencySymbol;
+      _userName = await _repo.readSetting(userNameSettingKey) ?? '';
+      _hideBalances =
+          (await _repo.readSetting(hideBalancesSettingKey)) == '1';
       await _repo.applyDueRecurring(DateTime.now());
       _monthTransactions = await _loadMonth(_month);
       _recurringRules = await _repo.recurringRules();
@@ -177,6 +184,21 @@ class AppState extends ChangeNotifier {
   Future<void> setCurrency(String symbol) async {
     _currency = symbol;
     await _repo.writeSetting(currencySettingKey, symbol);
+    notifyListeners();
+  }
+
+  Future<void> setUserName(String name) async {
+    final trimmed = name.trim();
+    if (trimmed == _userName) return;
+    _userName = trimmed;
+    await _repo.writeSetting(userNameSettingKey, trimmed);
+    notifyListeners();
+  }
+
+  Future<void> setHideBalances(bool value) async {
+    if (_hideBalances == value) return;
+    _hideBalances = value;
+    await _repo.writeSetting(hideBalancesSettingKey, value ? '1' : '0');
     notifyListeners();
   }
 

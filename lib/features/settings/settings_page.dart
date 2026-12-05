@@ -8,7 +8,6 @@ import '../../features/export/platform_save.dart';
 import '../../features/recurring/recurring_page.dart';
 import '../../state/app_state.dart';
 import '../../ui/page_body.dart';
-import '../../ui/widgets/section_card.dart';
 
 const List<({String symbol, String name})> currencyOptions = [
   (symbol: r'$', name: 'US dollar'),
@@ -37,102 +36,108 @@ class SettingsPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'PERSONAL LEDGER',
-            style: overlineStyle().copyWith(letterSpacing: 2.2),
-          ),
-          const SizedBox(height: 6),
-          Text(
             'Settings',
             style: Theme.of(context).textTheme.headlineMedium,
           ),
-          const SizedBox(height: 18),
-          SectionCard(
-            overline: 'Preferences',
-            child: Column(
-              children: [
-                _ActionRow(
-                  icon: Icons.payments_rounded,
-                  title: 'Currency',
-                  value: state.currency,
-                  onTap: () => _showCurrencyDialog(context, state),
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 6),
-                  child: Divider(height: 1),
-                ),
-                _ActionRow(
-                  icon: Icons.category_rounded,
-                  title: 'Categories',
-                  value: '${state.categories.length}',
-                  subtitle: 'Add, rename or recolor the ledger categories',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const CategoriesPage(),
-                    ),
+          const SizedBox(height: 20),
+          _SettingsGroup(
+            label: 'Profile',
+            children: [
+              _ActionRow(
+                icon: Icons.person_outline_rounded,
+                title: 'Your name',
+                value: state.userName.isEmpty ? 'Add your name' : state.userName,
+                onTap: () => _showNameDialog(context, state),
+              ),
+            ],
+          ),
+          _SettingsGroup(
+            label: 'Preferences',
+            children: [
+              _ActionRow(
+                icon: Icons.payments_outlined,
+                title: 'Currency',
+                value: state.currency,
+                onTap: () => _showCurrencyDialog(context, state),
+              ),
+              _ActionRow(
+                icon: Icons.category_outlined,
+                title: 'Categories',
+                value: '${state.categories.length}',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CategoriesPage(),
                   ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 6),
-                  child: Divider(height: 1),
-                ),
-                _ActionRow(
-                  icon: Icons.autorenew_rounded,
-                  title: 'Recurring',
-                  value: '${state.recurringRules.length}',
-                  subtitle: 'Bills and subscriptions that log themselves',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const RecurringPage(),
-                    ),
+              ),
+              _ActionRow(
+                icon: Icons.autorenew_rounded,
+                title: 'Recurring',
+                value: '${state.recurringRules.length}',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const RecurringPage(),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(height: 14),
-          SectionCard(
-            overline: 'Data',
-            child: Column(
-              children: [
-                _ActionRow(
-                  icon: Icons.file_download_outlined,
-                  title: 'Export CSV',
-                  subtitle: 'Every transaction as a spreadsheet, from day one',
-                  onTap: () => _exportCsv(context, state),
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 6),
-                  child: Divider(height: 1),
-                ),
-                const _ActionRow(
-                  icon: Icons.smartphone_rounded,
-                  title: 'Storage',
-                  value: 'On this device',
-                  subtitle: 'The ledger is stored locally and works offline',
-                ),
-              ],
-            ),
+          _SettingsGroup(
+            label: 'Data',
+            children: [
+              _ActionRow(
+                icon: Icons.file_download_outlined,
+                title: 'Export CSV',
+                onTap: () => _exportCsv(context, state),
+              ),
+              const _ActionRow(
+                icon: Icons.smartphone_rounded,
+                title: 'Storage',
+                value: 'On this device',
+              ),
+            ],
           ),
-          const SizedBox(height: 14),
-          SectionCard(
-            overline: 'About',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Mizan', style: inter(16, weight: 600)),
-                const SizedBox(height: 3),
-                Text(
-                  'Version 1.0.0',
-                  style: inter(12.5, color: AppColors.inkMuted),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  'A calm personal ledger for income, expenses and monthly '
-                  'limits. No accounts, no tracking, no subscriptions.',
-                  style: inter(13, color: AppColors.inkSecondary, height: 1.5),
-                ),
-              ],
+          _SettingsGroup(
+            label: 'About',
+            children: [
+              _ActionRow(
+                icon: Icons.info_outline_rounded,
+                title: 'About Mizan',
+                value: 'Version 1.0.0',
+                onTap: () => _showAboutDialog(context),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingsGroup extends StatelessWidget {
+  const _SettingsGroup({required this.label, required this.children});
+
+  final String label;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            child: Text(label.toUpperCase(), style: overlineStyle()),
+          ),
+          Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: AppColors.group,
+              borderRadius: BorderRadius.circular(18),
             ),
+            child: Column(children: children),
           ),
         ],
       ),
@@ -144,14 +149,12 @@ class _ActionRow extends StatelessWidget {
   const _ActionRow({
     required this.icon,
     required this.title,
-    this.subtitle,
     this.value,
     this.onTap,
   });
 
   final IconData icon;
   final String title;
-  final String? subtitle;
   final String? value;
   final VoidCallback? onTap;
 
@@ -159,42 +162,33 @@ class _ActionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         child: Row(
           children: [
-            Icon(icon, size: 19, color: AppColors.inkSecondary),
+            Icon(icon, size: 21, color: AppColors.inkSecondary),
             const SizedBox(width: 14),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: inter(14, weight: 500)),
-                  if (subtitle != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        subtitle!,
-                        style: inter(12, color: AppColors.inkMuted),
-                      ),
-                    ),
-                ],
+              child: Text(
+                title,
+                style: inter(14.5, weight: 500),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
             if (value != null) ...[
               const SizedBox(width: 10),
               Text(
                 value!,
-                style: inter(13, weight: 500, color: AppColors.inkMuted),
+                style: inter(13, color: AppColors.inkMuted),
               ),
             ],
             if (onTap != null) ...[
-              const SizedBox(width: 4),
+              const SizedBox(width: 2),
               const Icon(
                 Icons.chevron_right_rounded,
-                size: 18,
-                color: AppColors.inkMuted,
+                size: 20,
+                color: AppColors.creamMuted,
               ),
             ],
           ],
@@ -204,10 +198,127 @@ class _ActionRow extends StatelessWidget {
   }
 }
 
+Future<void> _showNameDialog(BuildContext context, AppState state) async {
+  await showDialog<void>(
+    context: context,
+    builder: (_) => _NameDialog(initialName: state.userName),
+  );
+}
+
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initialName);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    await context.read<AppState>().setUserName(_controller.text);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Your name'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Used as the greeting on the overview.',
+            style: inter(13, color: AppColors.inkMuted, height: 1.5),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            maxLength: 24,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(
+              hintText: 'e.g. Ahmed',
+              counterText: '',
+            ),
+            onSubmitted: (_) => _save(),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(onPressed: _save, child: const Text('Save')),
+      ],
+    );
+  }
+}
+
+Future<void> _showAboutDialog(BuildContext context) async {
+  await showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Mizan'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Version 1.0.0',
+            style: inter(12.5, color: AppColors.inkMuted),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'A calm personal ledger for income, expenses, budgets, recurring '
+            'bills and savings goals. No accounts, no tracking and no '
+            'subscriptions.',
+            style: inter(13.5, height: 1.5),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              const Icon(
+                Icons.lock_outline_rounded,
+                size: 16,
+                color: AppColors.inkMuted,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'All data stays on this device.',
+                  style: inter(12.5, color: AppColors.inkMuted),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: const Text('Close'),
+        ),
+      ],
+    ),
+  );
+}
+
 Future<void> _showCurrencyDialog(BuildContext context, AppState state) async {
   await showDialog<void>(
     context: context,
-    builder: (context) => SimpleDialog(
+    builder: (dialogContext) => SimpleDialog(
       title: const Text('Currency'),
       backgroundColor: AppColors.surface,
       children: [
@@ -235,7 +346,10 @@ Future<void> _showCurrencyDialog(BuildContext context, AppState state) async {
                         ),
                         Text(
                           option.name,
-                          style: inter(13.5, color: AppColors.inkSecondary),
+                          style: inter(
+                            13.5,
+                            color: AppColors.inkSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -248,7 +362,9 @@ Future<void> _showCurrencyDialog(BuildContext context, AppState state) async {
                         : null,
                     onTap: () async {
                       await state.setCurrency(option.symbol);
-                      if (context.mounted) Navigator.of(context).pop();
+                      if (dialogContext.mounted) {
+                        Navigator.of(dialogContext).pop();
+                      }
                     },
                   ),
               ],
@@ -280,7 +396,7 @@ Future<void> _exportCsv(BuildContext context, AppState state) async {
     if (!context.mounted) return;
     await showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Export ready'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -302,7 +418,7 @@ Future<void> _exportCsv(BuildContext context, AppState state) async {
         ),
         actions: [
           FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('Done'),
           ),
         ],

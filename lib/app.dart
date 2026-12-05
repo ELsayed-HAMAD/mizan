@@ -55,13 +55,13 @@ class _Splash extends StatelessWidget {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: AppColors.ink,
+                color: AppColors.accent,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Center(
                 child: Text(
                   'M',
-                  style: inter(26, weight: 700, color: AppColors.cream),
+                  style: inter(26, weight: 700, color: Colors.white),
                 ),
               ),
             ),

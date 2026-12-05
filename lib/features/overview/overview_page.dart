@@ -21,10 +21,12 @@ class OverviewPage extends StatelessWidget {
     super.key,
     required this.onOpenBudgets,
     required this.onOpenGoals,
+    required this.onOpenActivity,
   });
 
   final VoidCallback onOpenBudgets;
   final VoidCallback onOpenGoals;
+  final VoidCallback onOpenActivity;
 
   @override
   Widget build(BuildContext context) {
@@ -32,36 +34,70 @@ class OverviewPage extends StatelessWidget {
     final summary = state.summary;
     final budgets = state.budgetRows;
     final recent = state.monthTransactions.take(5).toList();
+    final hasName = state.userName.isNotEmpty;
+    final initial = hasName
+        ? state.userName.substring(0, 1).toUpperCase()
+        : 'M';
 
     return PageBody(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'PERSONAL LEDGER',
-            style: overlineStyle().copyWith(letterSpacing: 2.2),
-          ),
-          const SizedBox(height: 6),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
-                child: Text(
-                  'Overview',
-                  style: Theme.of(context).textTheme.headlineMedium,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      hasName ? 'Hello ${state.userName}' : 'Hello there',
+                      style: inter(
+                        26,
+                        weight: 700,
+                        letterSpacing: -0.7,
+                        height: 1.15,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Welcome back',
+                      style: inter(13, color: AppColors.inkMuted),
+                    ),
+                  ],
                 ),
               ),
-              MonthSwitcher(
-                month: state.month,
-                onShift: state.shiftMonth,
+              const SizedBox(width: 12),
+              Container(
+                width: 42,
+                height: 42,
+                decoration: const BoxDecoration(
+                  color: AppColors.accentSoft,
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Text(
+                    initial,
+                    style: inter(16, weight: 700, color: AppColors.accent),
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 18),
-          _BalanceHero(summary: summary, currency: state.currency),
+          MonthSwitcher(month: state.month, onShift: state.shiftMonth),
+          const SizedBox(height: 14),
+          _BalanceCard(
+            summary: summary,
+            currency: state.currency,
+            hidden: state.hideBalances,
+            onToggle: () => state.setHideBalances(!state.hideBalances),
+          ),
           const SizedBox(height: 14),
           SectionCard(
-            overline: 'Spending by category',
+            overline: 'Spending',
             child: summary.isEmpty
                 ? EmptyState(
                     icon: Icons.donut_large_rounded,
@@ -96,7 +132,7 @@ class OverviewPage extends StatelessWidget {
             overline: 'Budgets',
             trailing: TextButton(
               onPressed: onOpenBudgets,
-              child: const Text('Manage'),
+              child: const Text('See all'),
             ),
             child: budgets.isEmpty
                 ? _BudgetHint(onOpenBudgets: onOpenBudgets)
@@ -118,7 +154,7 @@ class OverviewPage extends StatelessWidget {
             overline: 'Savings goals',
             trailing: TextButton(
               onPressed: onOpenGoals,
-              child: const Text('Manage'),
+              child: const Text('See all'),
             ),
             child: state.goals.isEmpty
                 ? _GoalsHint(onOpenGoals: onOpenGoals)
@@ -137,7 +173,11 @@ class OverviewPage extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           SectionCard(
-            overline: 'Recent activity',
+            overline: 'Transactions',
+            trailing: TextButton(
+              onPressed: onOpenActivity,
+              child: const Text('See all'),
+            ),
             child: recent.isEmpty
                 ? Text(
                     'Your latest entries will show up here.',
@@ -163,61 +203,113 @@ class OverviewPage extends StatelessWidget {
   }
 }
 
-class _BalanceHero extends StatelessWidget {
-  const _BalanceHero({required this.summary, required this.currency});
+class _BalanceCard extends StatelessWidget {
+  const _BalanceCard({
+    required this.summary,
+    required this.currency,
+    required this.hidden,
+    required this.onToggle,
+  });
 
   final MonthSummary summary;
   final String currency;
+  final bool hidden;
+  final VoidCallback onToggle;
+
+  String _money(int cents) =>
+      hidden ? '••••' : formatMoney(cents, symbol: currency);
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 22),
+      padding: const EdgeInsets.fromLTRB(18, 18, 12, 16),
       decoration: BoxDecoration(
-        color: AppColors.ink,
-        borderRadius: BorderRadius.circular(24),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.hairline),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'BALANCE',
-            style: overlineStyle(color: AppColors.creamMuted),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            formatMoney(summary.balanceCents, symbol: currency),
-            style: inter(
-              36,
-              weight: 600,
-              color: AppColors.cream,
-              tabular: true,
-              height: 1.1,
-              letterSpacing: -0.8,
-            ),
-          ),
-          const SizedBox(height: 22),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Expanded(
-                child: _HeroStat(
-                  label: 'SPENT',
-                  value: formatMoney(summary.expenseCents, symbol: currency),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.group,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.account_balance_wallet_outlined,
+                  size: 22,
+                  color: AppColors.ink,
                 ),
               ),
-              Container(
-                width: 1,
-                height: 38,
-                color: Colors.white.withValues(alpha: 0.14),
-              ),
-              const SizedBox(width: 20),
+              const SizedBox(width: 14),
               Expanded(
-                child: _HeroStat(
-                  label: 'INCOME',
-                  value: formatMoney(summary.incomeCents, symbol: currency),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Total balance',
+                      style: inter(12.5, color: AppColors.inkMuted),
+                    ),
+                    const SizedBox(height: 5),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        _money(summary.balanceCents),
+                        style: inter(
+                          30,
+                          weight: 700,
+                          tabular: true,
+                          height: 1.05,
+                          letterSpacing: -0.9,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: onToggle,
+                tooltip: hidden ? 'Show balances' : 'Hide balances',
+                icon: Icon(
+                  hidden
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  size: 21,
+                  color: AppColors.inkMuted,
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 14),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.only(left: 6, right: 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _HeroStat(
+                    label: 'Spent',
+                    value: _money(summary.expenseCents),
+                  ),
+                ),
+                Container(width: 1, height: 30, color: AppColors.hairline),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: _HeroStat(
+                    label: 'Income',
+                    value: _money(summary.incomeCents),
+                    valueColor: AppColors.positive,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -226,27 +318,29 @@ class _BalanceHero extends StatelessWidget {
 }
 
 class _HeroStat extends StatelessWidget {
-  const _HeroStat({required this.label, required this.value});
+  const _HeroStat({
+    required this.label,
+    required this.value,
+    this.valueColor = AppColors.ink,
+  });
 
   final String label;
   final String value;
+  final Color valueColor;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: overlineStyle(color: AppColors.creamMuted),
-        ),
-        const SizedBox(height: 6),
+        Text(label, style: inter(11.5, color: AppColors.inkMuted)),
+        const SizedBox(height: 4),
         Text(
           value,
           style: inter(
-            16,
+            15,
             weight: 600,
-            color: AppColors.cream,
+            color: valueColor,
             tabular: true,
           ),
         ),

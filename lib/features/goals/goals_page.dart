@@ -384,11 +384,6 @@ class GoalsPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'PERSONAL LEDGER',
-            style: overlineStyle().copyWith(letterSpacing: 2.2),
-          ),
-          const SizedBox(height: 6),
           Row(
             children: [
               Expanded(
@@ -575,33 +570,35 @@ class _GoalCard extends StatelessWidget {
             ? 'No target date'
             : 'Target by ${DateFormat('MMM yyyy').format(goal.targetDate!)}';
 
-    return SectionCard(
-      trailing: PopupMenuButton<String>(
-        tooltip: 'Goal actions',
-        icon: const Icon(
-          Icons.more_vert_rounded,
-          size: 18,
-          color: AppColors.inkMuted,
-        ),
-        onSelected: (value) {
-          switch (value) {
-            case 'add':
-              onAddMoney();
-            case 'withdraw':
-              onWithdraw();
-            case 'edit':
-              onEdit();
-            case 'delete':
-              onDelete();
-          }
-        },
-        itemBuilder: (context) => [
-          const PopupMenuItem(value: 'add', child: Text('Add money')),
-          const PopupMenuItem(value: 'withdraw', child: Text('Withdraw')),
-          const PopupMenuItem(value: 'edit', child: Text('Edit')),
-          const PopupMenuItem(value: 'delete', child: Text('Delete')),
-        ],
+    final menu = PopupMenuButton<String>(
+      tooltip: 'Goal actions',
+      padding: EdgeInsets.zero,
+      icon: const Icon(
+        Icons.more_vert_rounded,
+        size: 18,
+        color: AppColors.inkMuted,
       ),
+      onSelected: (value) {
+        switch (value) {
+          case 'add':
+            onAddMoney();
+          case 'withdraw':
+            onWithdraw();
+          case 'edit':
+            onEdit();
+          case 'delete':
+            onDelete();
+        }
+      },
+      itemBuilder: (context) => [
+        const PopupMenuItem(value: 'add', child: Text('Add money')),
+        const PopupMenuItem(value: 'withdraw', child: Text('Withdraw')),
+        const PopupMenuItem(value: 'edit', child: Text('Edit')),
+        const PopupMenuItem(value: 'delete', child: Text('Delete')),
+      ],
+    );
+
+    return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -659,6 +656,8 @@ class _GoalCard extends StatelessWidget {
                       : AppColors.inkSecondary,
                 ),
               ),
+              const SizedBox(width: 2),
+              menu,
             ],
           ),
           const SizedBox(height: 14),

@@ -55,6 +55,7 @@ class _AppShellState extends State<AppShell> {
       OverviewPage(
         onOpenBudgets: () => _goTo(2),
         onOpenGoals: () => _goTo(3),
+        onOpenActivity: () => _goTo(1),
       ),
       const ActivityPage(),
       const BudgetsPage(),
@@ -74,11 +75,13 @@ class _AppShellState extends State<AppShell> {
               ],
             )
           : content,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showTransactionEditor(context),
-        icon: const Icon(Icons.add_rounded, size: 20),
-        label: const Text('Add'),
-      ),
+      floatingActionButton: _index >= 3
+          ? null
+          : FloatingActionButton(
+              onPressed: () => showTransactionEditor(context),
+              tooltip: 'Add transaction',
+              child: const Icon(Icons.add_rounded, size: 28),
+            ),
       bottomNavigationBar: wide
           ? null
           : Container(
@@ -123,7 +126,7 @@ class _Rail extends StatelessWidget {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: AppColors.ink,
+                  color: AppColors.accent,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Center(
@@ -133,7 +136,7 @@ class _Rail extends StatelessWidget {
                       fontFamily: 'Inter',
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.cream,
+                      color: Colors.white,
                     ),
                   ),
                 ),

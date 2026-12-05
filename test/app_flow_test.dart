@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mizan/app.dart';
@@ -9,6 +10,12 @@ import 'support/fake_repository.dart';
 void main() {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
+
+  setUpAll(() async {
+    final loader = FontLoader('Inter')
+      ..addFont(rootBundle.load('assets/fonts/Inter-Variable.ttf'));
+    await loader.load();
+  });
 
   Category category(int id, String name, TxType type, {int? budget}) => Category(
         id: id,
@@ -57,12 +64,12 @@ void main() {
     await tester.pumpWidget(MizanApp(state: state));
     await tester.pumpAndSettle();
 
-    expect(find.text('PERSONAL LEDGER'), findsOneWidget);
+    expect(find.text('Hello there'), findsOneWidget);
     expect(find.text('Overview'), findsWidgets);
     // Balance 1000.00 - 42.50
     expect(find.text(r'$957.50'), findsOneWidget);
 
-    await tester.tap(find.text('Add'));
+    await tester.tap(find.byTooltip('Add transaction'));
     await tester.pumpAndSettle();
     expect(find.text('New expense'), findsOneWidget);
 
@@ -82,6 +89,56 @@ void main() {
     expect(find.text('New expense'), findsNothing);
     expect(find.text(r'$945.00'), findsOneWidget);
     expect(state.monthTransactions.length, 3);
+  });
+
+  testWidgets('settings saves the name and the eye hides balances',
+      (tester) async {
+    final state = await buildState();
+    await tester.pumpWidget(MizanApp(state: state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Settings'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Your name'));
+    await tester.pumpAndSettle();
+
+    final dialog = find.byType(Dialog);
+    await tester.enterText(
+      find.descendant(of: dialog, matching: find.byType(TextField)),
+      'Sara',
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(state.userName, 'Sara');
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Overview'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hello Sara'), findsOneWidget);
+    expect(find.text(r'$957.50'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Hide balances'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(r'$957.50'), findsNothing);
+    expect(find.text('••••'), findsWidgets);
+    expect(state.hideBalances, isTrue);
+
+    await tester.tap(find.byTooltip('Show balances'));
+    await tester.pumpAndSettle();
+    expect(find.text(r'$957.50'), findsOneWidget);
   });
 
   testWidgets('activity search filters entries and clears', (tester) async {
@@ -272,5 +329,30 @@ void main() {
     expect(state.recurringRules.single.frequency.label, 'Monthly');
     expect(find.textContaining('Monthly on the').hitTestable(), findsOneWidget);
     expect(find.text(r'-$15.00').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('narrow phone layout renders every tab without overflow',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final state = await buildState();
+    await tester.pumpWidget(MizanApp(state: state));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hello there'), findsOneWidget);
+
+    for (final tab in ['Activity', 'Budgets', 'Goals', 'Settings']) {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(tab),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Your name'), findsOneWidget);
   });
 }

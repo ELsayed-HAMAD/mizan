@@ -6,6 +6,8 @@ import 'models.dart';
 
 const String currencySettingKey = 'currency_symbol';
 const String defaultCurrencySymbol = r'$';
+const String userNameSettingKey = 'user_name';
+const String hideBalancesSettingKey = 'hide_balances';
 
 abstract class LedgerRepository {
   Future<List<Category>> categories();

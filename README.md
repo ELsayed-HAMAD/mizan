@@ -18,6 +18,8 @@ Version 1.0.0. Platforms: Android and iOS.
   contributions.
 - Search and filter in the Activity screen, editing and deleting any entry.
 - CSV export to the device documents folder.
+- A personal greeting on the overview and a one tap toggle that hides every
+  balance on the screen.
 - Adaptive layout: bottom navigation on phones, navigation rail from 900 px wide,
   editors in a bottom sheet on phones and in a dialog on wide screens.
 
@@ -116,7 +118,7 @@ flutter analyze
 flutter test
 ```
 
-31 automated tests cover recurrence math, database behavior against real SQLite,
+33 automated tests cover recurrence math, database behavior against real SQLite,
 aggregations, CSV output, and widget level flows.
 
 ## Release build

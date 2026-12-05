@@ -30,40 +30,40 @@ const Map<String, IconData> categoryIcons = {
 
 IconData categoryIcon(String key) => categoryIcons[key] ?? Icons.category_rounded;
 
-/// Muted, corporate palette shared by category pickers and charts.
+/// Vivid, modern palette shared by category pickers and charts.
 const List<Color> categoryColorChoices = [
-  Color(0xFF1D4B3B),
-  Color(0xFF2F5D8A),
-  Color(0xFF8A5A2F),
-  Color(0xFF7A3E5C),
-  Color(0xFF3E6B6B),
-  Color(0xFF5B5A8A),
-  Color(0xFF8A3E3E),
-  Color(0xFF4B5D3E),
-  Color(0xFF8A7A3E),
-  Color(0xFF5E5E5E),
+  Color(0xFF2E6BE6),
+  Color(0xFF1E9E6A),
+  Color(0xFFE08A2E),
+  Color(0xFFD9526E),
+  Color(0xFF8B5CF6),
+  Color(0xFF0EA5A5),
+  Color(0xFF64748B),
+  Color(0xFFC2410C),
+  Color(0xFF3F6212),
+  Color(0xFF52525B),
 ];
 
 /// Seed categories created on first launch.
 const List<({String name, String icon, int color})> defaultExpenseCategories = [
-  (name: 'Food & Drinks', icon: 'restaurant', color: 0xFF8A3E3E),
-  (name: 'Groceries', icon: 'groceries', color: 0xFF4B5D3E),
-  (name: 'Transport', icon: 'transport', color: 0xFF2F5D8A),
-  (name: 'Housing', icon: 'home', color: 0xFF8A5A2F),
-  (name: 'Bills', icon: 'bills', color: 0xFF8A7A3E),
-  (name: 'Health', icon: 'health', color: 0xFF3E6B6B),
-  (name: 'Shopping', icon: 'shopping', color: 0xFF7A3E5C),
-  (name: 'Entertainment', icon: 'entertainment', color: 0xFF5B5A8A),
-  (name: 'Education', icon: 'education', color: 0xFF1D4B3B),
-  (name: 'Travel', icon: 'travel', color: 0xFF2F5D8A),
-  (name: 'Family', icon: 'family', color: 0xFF5E5E5E),
-  (name: 'Other', icon: 'other', color: 0xFF5E5E5E),
+  (name: 'Food & Drinks', icon: 'restaurant', color: 0xFFD9526E),
+  (name: 'Groceries', icon: 'groceries', color: 0xFF1E9E6A),
+  (name: 'Transport', icon: 'transport', color: 0xFF2E6BE6),
+  (name: 'Housing', icon: 'home', color: 0xFFE08A2E),
+  (name: 'Bills', icon: 'bills', color: 0xFF64748B),
+  (name: 'Health', icon: 'health', color: 0xFF0EA5A5),
+  (name: 'Shopping', icon: 'shopping', color: 0xFF8B5CF6),
+  (name: 'Entertainment', icon: 'entertainment', color: 0xFFC2410C),
+  (name: 'Education', icon: 'education', color: 0xFF3F6212),
+  (name: 'Travel', icon: 'travel', color: 0xFF0F766E),
+  (name: 'Family', icon: 'family', color: 0xFF7C3AED),
+  (name: 'Other', icon: 'other', color: 0xFF52525B),
 ];
 
 const List<({String name, String icon, int color})> defaultIncomeCategories = [
-  (name: 'Salary', icon: 'salary', color: 0xFF1D4B3B),
-  (name: 'Freelance', icon: 'freelance', color: 0xFF2F5D8A),
-  (name: 'Investments', icon: 'investment', color: 0xFF4B5D3E),
-  (name: 'Gifts', icon: 'gift', color: 0xFF7A3E5C),
-  (name: 'Other income', icon: 'other', color: 0xFF5E5E5E),
+  (name: 'Salary', icon: 'salary', color: 0xFF1E9E6A),
+  (name: 'Freelance', icon: 'freelance', color: 0xFF2E6BE6),
+  (name: 'Investments', icon: 'investment', color: 0xFF0EA5A5),
+  (name: 'Gifts', icon: 'gift', color: 0xFFD9526E),
+  (name: 'Other income', icon: 'other', color: 0xFF52525B),
 ];
